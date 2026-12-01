@@ -25,10 +25,10 @@
       </details>
       <div class="filters">
         <label>Horizon <select id="horizon"></select></label>
-        <label>Timeframe <select id="timeframe"></select></label>
+        <label>Rates <select id="timeframe"></select></label>
         <label><input type="checkbox" id="hide-unavailable" checked> Hide unavailable</label>
         <label>Min minutes <input type="range" id="min-minutes" min="0" max="90" value="0"> <span id="min-minutes-value">0</span></label>
-        <label>Max price <input type="range" id="max-price" min="38" max="150" value="150"> <span id="max-price-value">15.0</span></label>
+        <label>Max price <input type="range" id="max-price" min="38" max="170" value="170"> <span id="max-price-value">17.0</span></label>
         <button id="reset-weights" type="button">Reset weights</button>
       </div>
       <details class="advanced">
@@ -45,6 +45,8 @@
       <tbody id="board-body"></tbody>
     </table>
 
+    <section id="team-panel" hidden></section>
+
     <!-- ── GUIDE ──────────────────────────────────────────────────── -->
     <section id="guide-panel" hidden>
       <article class="guide">
@@ -54,9 +56,9 @@
         </div>
 
         <section class="guide-section">
-          <h2>The Score column</h2>
-          <p>The Score column is the main output. Higher is better.</p>
-          <p>The score is a number between 0 and 1. It is a <strong>percentile rank</strong> — it shows where a player sits compared to everyone else in the same position. A score of 0.9 means the player is in the top 10% for their position. A score of 0.5 means they are average.</p>
+          <h2>The xP column</h2>
+          <p>xP is the main output. It is fixture-adjusted expected FPL points summed over the horizon (5 gameweeks by default, or just the next one). Higher is better, and unlike Score it can be compared across positions.</p>
+          <p>Score is the older within-position percentile blend. It stays so the weight sliders still do something. A score of 0.9 means top 10% of that position only. Do not compare Score across tabs, and do not treat it as the ranking.</p>
           <div class="guide-callout">
             <strong>Important:</strong> scores are not comparable across positions. A midfielder with 0.85 and a defender with 0.85 are both good for their position — but you cannot say one is better than the other.
           </div>
@@ -81,9 +83,10 @@
           <table class="guide-table">
             <thead><tr><th>Column</th><th>What it means</th></tr></thead>
             <tbody>
-              <tr><td>Score</td><td>Percentile rank (0–1). The main column. Higher = better.</td></tr>
-              <tr><td>xP/match</td><td>Expected FPL points in a single game, based on recent rates and upcoming fixtures.</td></tr>
-              <tr><td>xP per £m</td><td>Value for money. xP/match divided by price. Use this to find cheap options.</td></tr>
+              <tr><td>xP (5)</td><td>Fixture-adjusted expected points over the selected horizon. The ranking column.</td></tr>
+              <tr><td>Next GW</td><td>The same projection for the next gameweek only. Captaincy uses this.</td></tr>
+              <tr><td>Score</td><td>Old percentile rank (0–1) inside the position. The weight sliders move this, not xP.</td></tr>
+              <tr><td>xP per £m</td><td>Value for money. Per-match xP over the horizon, divided by price.</td></tr>
               <tr><td>Exp mins</td><td>Expected minutes per game. Accounts for injury risk and rotation. Shrunk toward the typical value for their position.</td></tr>
               <tr><td>Mins</td><td>Total minutes played this season.</td></tr>
               <tr><td>Form</td><td>Official FPL form — points scored over the last few gameweeks.</td></tr>
@@ -102,11 +105,11 @@
             <tbody>
               <tr><td>Horizon</td><td>How many upcoming gameweeks to use for fixture difficulty. Higher = longer-term view.</td></tr>
               <tr>
-                <td>Timeframe</td>
+                <td>Rates</td>
                 <td>
-                  <strong>Season to date</strong> — uses all data from this season. Most reliable.<br>
-                  <strong>Last 4 GWs</strong> — recent form only. Useful for hot players.<br>
-                  <strong>Last 2 GWs</strong> — very recent only. Small sample — use with caution.
+                  <strong>Season to date</strong> — season rates, with at most a 10% nudge from recent xG/xA.<br>
+                  <strong>Last 4 GWs</strong> — rescores xP from the last four gameweeks.<br>
+                  <strong>Last 2 GWs</strong> — rescores from the last two. Small sample — use with caution.
                 </td>
               </tr>
               <tr><td>Hide unavailable</td><td>Hides injured and suspended players. Leave this on unless you are checking on a player's return date.</td></tr>
@@ -118,7 +121,7 @@
 
         <section class="guide-section">
           <h2>Adjustable weights</h2>
-          <p>The six sliders control what the Score column cares about. Each slider shows its share of the total as a percentage. All percentages always add up to 100%.</p>
+          <p>The six sliders control the old Score column only. They do not move xP. Each slider shows its share of the total as a percentage, and the percentages always add up to 100%.</p>
           <table class="guide-table">
             <thead><tr><th>Slider</th><th>What it measures</th></tr></thead>
             <tbody>
@@ -160,9 +163,9 @@
           <p>A simple workflow:</p>
           <ol class="guide-steps">
             <li>Select the position tab for the player you want to replace.</li>
-            <li>Set <strong>Timeframe</strong> to Season to date and <strong>Horizon</strong> to 5 GWs.</li>
-            <li>Look at the top 10 by Score.</li>
-            <li>Cross-check <strong>xP/match</strong> and <strong>Pts/match</strong> — do they agree? If they disagree a lot, the player may be lucky or unlucky.</li>
+            <li>Set <strong>Rates</strong> to Season to date and <strong>Horizon</strong> to 5 GWs.</li>
+            <li>Look at the top 10 by xP.</li>
+            <li>Cross-check <strong>xP</strong> and <strong>Pts/match</strong> — do they agree? If they disagree a lot, the player may be lucky or unlucky.</li>
             <li>If you are on a budget, sort by <strong>xP per £m</strong> instead.</li>
             <li>For the final pick, trust your judgement. The tool narrows the field — it does not decide for you.</li>
           </ol>

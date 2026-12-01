@@ -9,7 +9,8 @@ export const SHRINK_K_MATCHES = 1;    // matches of prior for the minutes estima
 export const STARTER_MINUTES = 85;    // typical minutes for a player who starts
 export const CS_CALIBRATION = 0.93;   // corrects the measured -9% clean-sheet bias (D26)
 
-export const GOAL_POINTS  = { [GK]: 6, [DEF]: 6, [MID]: 5, [FWD]: 4 };
+// A goalkeeper goal is 10 points in FPL. 6 was the outfield-defender figure.
+export const GOAL_POINTS  = { [GK]: 10, [DEF]: 6, [MID]: 5, [FWD]: 4 };
 export const CS_POINTS    = { [GK]: 4, [DEF]: 4, [MID]: 1, [FWD]: 0 };
 
 // null = position earns no DefCon points. Verified for goalkeepers (D28).
@@ -36,6 +37,6 @@ export const SET_PIECE_WEIGHTS = [
 ];
 
 export const POSITION_NAMES = { [GK]: 'Goalkeepers', [DEF]: 'Defenders', [MID]: 'Midfielders', [FWD]: 'Forwards' };
-export const FIXTURE_HORIZONS = [3, 5, 8];
+export const FIXTURE_HORIZONS = [1, 3, 5, 8];
 export const DEFAULT_HORIZON = 5;
 export const NOISY_UNTIL_GAMEWEEK = 6;   // sample-size banner threshold (spec 7)

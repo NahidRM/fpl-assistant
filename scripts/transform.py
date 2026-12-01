@@ -67,6 +67,8 @@ def build_players(bootstrap):
             "penalties_order": element["penalties_order"],
             "direct_freekicks_order": element["direct_freekicks_order"],
             "corners_order": element["corners_and_indirect_freekicks_order"],
+            "yellow_cards": int(element.get("yellow_cards") or 0),
+            "penalties_saved": int(element.get("penalties_saved") or 0),
         })
     return players
 
