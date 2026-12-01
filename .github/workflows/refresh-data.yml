@@ -1,20 +1,36 @@
 name: Refresh FPL data
 
 on:
+  schedule:
+    # 03:00 UTC every day is 06:00 in Bahrain. GitHub may start the run late.
+    - cron: "0 3 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+
+# One refresh at a time. A second run waits instead of pushing over the first.
+concurrency:
+  group: refresh-fpl-data
+  cancel-in-progress: false
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Install pytest
         run: pip install pytest
@@ -24,15 +40,41 @@ jobs:
 
       - name: Refresh data
         run: python3 scripts/refresh.py
+        env:
+          FPL_TEAM_ID: "8234967"
 
       - name: Commit updated data
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/
           if git diff --staged --quiet; then
             echo "No data changes to commit."
-          else
-            git commit -m "data: refresh $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            git push
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          git commit -m "data: refresh $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main; then
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+            else
+              git rebase --abort || true
+            fi
+            echo "push attempt ${attempt} failed; retrying"
+            sleep $((attempt * 2))
+          done
+          echo "push failed after retries" >&2
+          exit 1
+
+      - name: Request GitHub Pages rebuild
+        if: steps.commit.outputs.changed == 'true'
+        run: |
+          curl -sS -f -X POST \
+            -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds"

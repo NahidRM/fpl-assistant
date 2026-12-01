@@ -37,3 +37,52 @@ def fetch_bootstrap(**kwargs):
 
 def fetch_fixtures(**kwargs):
     return fetch_json(BASE + "/fixtures/", **kwargs)
+
+
+def fetch_event_live(gameweek, **kwargs):
+    return fetch_json("%s/event/%s/live/" % (BASE, int(gameweek)), **kwargs)
+
+
+def fetch_entry(team_id, **kwargs):
+    return fetch_json("%s/entry/%s/" % (BASE, int(team_id)), **kwargs)
+
+
+def fetch_entry_history(team_id, **kwargs):
+    return fetch_json("%s/entry/%s/history/" % (BASE, int(team_id)), **kwargs)
+
+
+def fetch_entry_transfers(team_id, **kwargs):
+    return fetch_json("%s/entry/%s/transfers/" % (BASE, int(team_id)), **kwargs)
+
+
+def fetch_entry_picks(team_id, gameweek, **kwargs):
+    return fetch_json("%s/entry/%s/event/%s/picks/" % (BASE, int(team_id), int(gameweek)), **kwargs)
+
+
+def fetch_entry_bundle(team_id, **kwargs):
+    """Entry, history, transfers, and the latest gameweek of picks that exists."""
+    entry = fetch_entry(team_id, **kwargs)
+    history = fetch_entry_history(team_id, **kwargs)
+    transfers = fetch_entry_transfers(team_id, **kwargs)
+    current = int(entry.get("current_event") or 1)
+    picks = None
+    gameweek = None
+    last_error = None
+    for candidate in (current + 1, current, max(current - 1, 1)):
+        try:
+            picks = fetch_entry_picks(team_id, candidate, **kwargs)
+            gameweek = candidate
+            break
+        except FetchError as exc:
+            last_error = exc
+            if "returned 404" not in str(exc):
+                raise
+    if picks is None:
+        raise FetchError("entry %s picks were not available: %s" % (team_id, last_error))
+    return {
+        "entry": entry,
+        "history": history,
+        "transfers": transfers,
+        "picks": picks,
+        "gameweek": gameweek,
+    }

@@ -11,8 +11,9 @@ const COLUMNS = [
   { key: 'name', label: 'Player', format: (r) => escapeHtml(r.name) + badges(r) },
   { key: 'teamName', label: 'Team', format: (r) => escapeHtml(r.teamName) },
   { key: 'price', label: 'Price', format: (r) => r.price.toFixed(1) },
-  { key: 'score', label: 'Score', format: (r) => r.score.toFixed(3) },
-  { key: 'xp', label: 'xP/match', format: (r) => r.xp.toFixed(2) },
+  { key: 'xp', label: 'xP (5)', format: (r) => Number(r.xp || 0).toFixed(2) },
+  { key: 'xpNext', label: 'Next GW', format: (r) => Number(r.xpNext || 0).toFixed(2) },
+  { key: 'score', label: 'Score', format: (r) => Number(r.score || 0).toFixed(3) },
   { key: 'valuePerMillion', label: 'xP per £m', format: (r) => r.valuePerMillion.toFixed(3) },
   { key: 'expectedMinutes', label: 'Exp mins', format: (r) => r.expectedMinutes.toFixed(0) },
   { key: 'minutes', label: 'Mins', format: (r) => String(r.minutes) },
@@ -55,6 +56,11 @@ export function compareRows(a, b, key) {
     return String(av).localeCompare(String(bv));
   }
   return bv - av;
+}
+
+export function setColumnLabel(key, label) {
+  const column = COLUMNS.find((entry) => entry.key === key);
+  if (column) column.label = label;
 }
 
 export function renderTabs(container, positions, active, onSelect) {
@@ -156,7 +162,7 @@ export function renderTable(head, body, rows, sortKey, onSort,
 
   for (const row of rows) {
     const tr = document.createElement('tr');
-    tr.style.setProperty('--score', row.score);   // drives the CSS score-bar fill
+    tr.style.setProperty('--score', row.bar ?? row.score);   // bar tracks the headline xP column
     for (const column of COLUMNS) {
       const td = document.createElement('td');
       td.innerHTML = column.format(row);

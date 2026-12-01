@@ -1,4 +1,42 @@
-# Notes for next session — picked up 2026-08-31
+# Notes
+
+## 2026-12-01 — fixture-adjusted xP replaced the percentile headline
+
+The percentile Score (the blend in spec §6.9) stays on the board as a secondary
+column. Ranks, the team XI, transfers and the captain now use fixture-adjusted
+expected points summed over the next 5 gameweeks, plus a next-gameweek figure.
+
+Walk-forward, gameweeks 6–12, using only earlier public live data. Population:
+players with at least 180 minutes before the gameweek, whose team played.
+Historical flags are not in the snapshots, so availability was left at 1.
+Spearman against points scored that gameweek:
+
+| gameweek | n | xP model | points per team game |
+|---|---|---|---|
+| 6 | 243 | 0.330 | 0.281 |
+| 7 | 267 | 0.343 | 0.183 |
+| 8 | 269 | 0.235 | 0.176 |
+| 9 | 289 | 0.448 | 0.357 |
+| 10 | 305 | 0.491 | 0.396 |
+| 11 | 317 | 0.374 | 0.318 |
+| 12 | 333 | 0.438 | 0.377 |
+| pooled | 2023 | **0.386** | **0.306** |
+
+By position, pooled: GK 0.317 vs 0.384, DEF 0.412 vs 0.350, MID 0.332 vs 0.230,
+FWD 0.439 vs 0.309. Players who actually played (n = 1645): 0.235 vs 0.197.
+
+This is not §13.4. That test was a 2025/26 model against 2026/27 season points
+(0.322 vs 0.326, n = 240) and is not re-run here — the per-player 2025/26
+history was not in the repo. The new result beats this season's points-per-game
+baseline on the weeks we can see. It does not beat it for goalkeepers. Rows
+share matches, so 2023 is not 2023 independent samples. No parameter was moved
+after seeing these numbers.
+
+GW5 and GW7 were rebuilt from `event/{gw}/live` because GW4+live5+live6 matched
+the GW6 snapshot exactly, and GW6+live7+live8 matched GW8. `scripts/backtest.py`
+repeats the table above.
+
+## Original notes — picked up 2026-08-31
 
 ## Where things stand
 
